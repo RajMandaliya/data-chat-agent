@@ -33,6 +33,7 @@ Upload a CSV file, ask questions in plain English, get back charts and insights 
 ## Run Locally
 
 pip install -r requirements.txt
+
 streamlit run app.py
 
 ## Tests
