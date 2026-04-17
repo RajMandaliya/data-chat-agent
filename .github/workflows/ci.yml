@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt pytest pytest-cov ruff
+
+      - name: Lint
+        run: ruff check agent/ utils/ app.py
+
+      - name: Run tests
+        env:
+          OPENAI_API_KEY: sk-fake-key-for-testing   # tools don't call OpenAI
+        run: |
+          pytest tests/ -v --tb=short \
+            --cov=agent --cov=utils \
+            --cov-report=term-missing \
+            --cov-report=xml
+
+      - name: Upload coverage
+        uses: codecov/codecov-action@v4
+        with:
+          file: coverage.xml
+        continue-on-error: true
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: test
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t data-analyst-agent:${{ github.sha }} .
+
+      - name: Smoke test
+        run: |
+          docker run -d --name smoke -p 8501:8501 \
+            -e OPENAI_API_KEY=sk-fake \
+            data-analyst-agent:${{ github.sha }}
+          sleep 10
+          curl -f http://localhost:8501/_stcore/health || \
+            (docker logs smoke && exit 1)
+          docker rm -f smoke
