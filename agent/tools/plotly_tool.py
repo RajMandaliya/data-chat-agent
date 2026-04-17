@@ -16,7 +16,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 from langchain.tools import BaseTool
-from pydantic import BaseModel, Field
+from pydantic import Field
 
 logger = logging.getLogger(__name__)
 
@@ -92,9 +92,12 @@ class PlotlyTool(BaseTool):
         orient = spec.get("orientation", "v")
 
         kwargs = dict(data_frame=df, title=title)
-        if x:       kwargs["x"] = x
-        if y:       kwargs["y"] = y
-        if color:   kwargs["color"] = color
+        if x:
+            kwargs["x"] = x
+        if y:
+            kwargs["y"] = y
+        if color:
+            kwargs["color"] = color
 
         if chart_type == "bar":
             kwargs["barmode"] = spec.get("barmode", "group")

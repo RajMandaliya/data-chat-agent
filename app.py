@@ -7,7 +7,6 @@ Run with:
     streamlit run app.py
 """
 import os
-import time
 
 import pandas as pd
 import streamlit as st
@@ -15,7 +14,7 @@ from dotenv import load_dotenv
 
 from agent.core import build_agent, run_query
 from agent.memory import clear_memory
-from utils.data_loader import get_quick_stats, load_csv, sample_for_agent
+from utils.data_loader import get_quick_stats, load_csv
 
 load_dotenv()
 
